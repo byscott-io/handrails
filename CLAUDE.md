@@ -25,4 +25,6 @@ bundle exec rubocop
 ruby bin/check-public-safe --all
 ```
 
+Writing tours: `docs/TOURS.md`. Releasing: `docs/RELEASING.md`.
+
 Behaviour rules are in `.claude/rules/`, not restated here.

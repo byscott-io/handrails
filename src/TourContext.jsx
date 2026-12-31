@@ -147,7 +147,7 @@ export function TourProvider({
   // Whose progress this is. Defaults to the signed-in user; an app with its
   // own auth (or a test) passes it.
   userId: userIdProp,
-  // Load the tours stored as data (GET /api/tours, already filtered to the
+  // Load the tours stored as data (the engine's GET /tours, already filtered to the
   // person's roles) and add them to the tours prop; a tour in the prop wins
   // on the same key. Only while signed in.
   remote = true,
