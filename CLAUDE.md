@@ -20,6 +20,8 @@ One version for both, in `VERSION`.
 yarn test     # vitest (jsdom)
 yarn lint
 yarn build    # dist/ plus dist/handrails.css
+bundle exec rspec    # against spec/dummy, an in-memory SQLite Rails app
+bundle exec rubocop
 ruby bin/check-public-safe --all
 ```
 
