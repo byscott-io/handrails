@@ -567,6 +567,39 @@ describe('TourProvider', () => {
     expect(document.querySelector('[data-tour-ring]').style.pointerEvents).toBe('auto');
   });
 
+  it("a press on the overlay, ring or card never reaches the app's outside-click handlers", async () => {
+    setup();
+    fireEvent.click(screen.getByText('start-demo'));
+    await titleIs('Welcome');
+    press('Next');
+    await titleIs('Open it');
+    await waitFor(() => expect(document.querySelector('[data-tour-ring]')).toBeTruthy());
+    const seen = [];
+    const onDoc = (e) => seen.push(e.type);
+    ['mousedown', 'pointerdown', 'touchstart', 'click'].forEach((t) => document.addEventListener(t, onDoc));
+    try {
+      const layers = [
+        document.querySelector('[data-tour-scrim]'),
+        document.querySelector('[data-tour-ring]'),
+        card(),
+      ];
+      layers.forEach((el) => {
+        fireEvent.mouseDown(el);
+        fireEvent.pointerDown(el);
+        fireEvent.touchStart(el);
+        fireEvent.click(el);
+      });
+      expect(seen).toEqual([]);
+      fireEvent.mouseDown(screen.getByText('start-demo')); // the app itself still reaches it
+      expect(seen).toEqual(['mousedown']);
+    } finally {
+      ['mousedown', 'pointerdown', 'touchstart', 'click'].forEach((t) => document.removeEventListener(t, onDoc));
+    }
+    // The card's own buttons still work.
+    press('Next');
+    await waitFor(() => expect(card()?.textContent).not.toContain('Open it'));
+  });
+
   it('pauses for real work, then continues or restarts', async () => {
     const store = setup();
     fireEvent.click(screen.getByText('start-hands'));
