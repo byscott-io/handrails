@@ -189,6 +189,38 @@ RSpec.describe "Tour records", type: :request do
       expect(Handrails::TourRecord.count).to eq(0)
     end
 
+    it "keeps a record edited since the tour unless the undo is confirmed" do
+      goal = make_goal("Mine", tour_header)
+      goal.update!(name: "Mine, edited", updated_at: 1.minute.from_now)
+      row = Handrails::TourRecord.sole
+
+      post "/handrails/tour_records/resolve", params: { delete: [row.id] }.to_json, headers: headers
+      expect(response.parsed_body["deleted"]).to eq([])
+      expect(response.parsed_body["failed"].sole).to include("id" => row.id, "changed_since" => true)
+      expect(Goal.exists?(goal.id)).to be(true)
+
+      post "/handrails/tour_records/resolve", params: { delete: [row.id], confirmed: [row.id] }.to_json,
+                                              headers: headers
+      expect(response.parsed_body["deleted"]).to eq([row.id])
+      expect(Goal.exists?(goal.id)).to be(false)
+    end
+
+    it "puts back a change edited again since the tour only when confirmed" do
+      goal = existing_goal
+      change_goal(goal, { status: "live" }, tour_header)
+      goal.update!(name: "Renamed by hand", updated_at: 1.minute.from_now)
+      row = Handrails::TourRecord.sole
+
+      post "/handrails/tour_records/resolve", params: { revert: [row.id] }.to_json, headers: headers
+      expect(response.parsed_body["failed"].sole).to include("id" => row.id, "changed_since" => true)
+      expect(goal.reload.status).to eq("live")
+
+      post "/handrails/tour_records/resolve", params: { revert: [row.id], confirmed: [row.id] }.to_json,
+                                              headers: headers
+      expect(response.parsed_body["reverted"]).to eq([row.id])
+      expect(goal.reload.status).to eq("draft")
+    end
+
     it "never touches another person's rows" do
       goal = make_goal("Theirs", tour_header)
       row = Handrails::TourRecord.sole

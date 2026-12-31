@@ -69,7 +69,7 @@ describe('TourRecordsReview', () => {
     fireEvent.click(document.querySelector('[data-tour-records-apply]'));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(api.resolve).toHaveBeenCalledWith({ remove: [1, 3], revert: [5], keep: [2, 6] });
+    expect(api.resolve).toHaveBeenCalledWith({ remove: [1, 3], revert: [5], keep: [2, 6], confirmed: [] });
   });
 
   it('offers to put back what a demo changed, says what changed, and never offers a delete for it', async () => {
@@ -84,9 +84,12 @@ describe('TourRecordsReview', () => {
     const options = [...screen.getByLabelText(/Reminders/).options].map((o) => o.value);
     expect(options).toEqual(['keep', 'revert']);
 
-    // Undo all acts at once: created records deleted, changed ones put back.
+    // Undo all acts at once: created records deleted, changed ones put back,
+    // and the two flagged "changed since the tour" confirmed as chosen.
     fireEvent.click(screen.getByText('Undo all'));
-    await waitFor(() => expect(api.resolve).toHaveBeenCalledWith({ remove: [1, 2, 3], revert: [5, 6], keep: [] }));
+    await waitFor(() => expect(api.resolve).toHaveBeenCalledWith({
+      remove: [1, 2, 3], revert: [5, 6], keep: [], confirmed: [2, 6],
+    }));
     expect(api.resolve).toHaveBeenCalledTimes(1);
   });
 
@@ -98,7 +101,7 @@ describe('TourRecordsReview', () => {
     await screen.findByText('Grow revenue');
     fireEvent.click(screen.getByText('Keep all'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(api.resolve).toHaveBeenCalledWith({ remove: [], revert: [], keep: [1, 2, 3, 5, 6] });
+    expect(api.resolve).toHaveBeenCalledWith({ remove: [], revert: [], keep: [1, 2, 3, 5, 6], confirmed: [] });
   });
 
   it('closes by itself when the tour created nothing', async () => {

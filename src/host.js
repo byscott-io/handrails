@@ -73,8 +73,8 @@ const defaultHost = {
   // What a tour created or changed (keep, delete or put back).
   records: {
     list: (runId) => request('GET', '/tour_records', { params: runId ? { run_id: runId } : undefined }),
-    resolve: ({ remove = [], revert = [], keep = [] }) => (
-      request('POST', '/tour_records/resolve', { body: { delete: remove, revert, keep } })
+    resolve: ({ remove = [], revert = [], keep = [], confirmed = [] }) => (
+      request('POST', '/tour_records/resolve', { body: { delete: remove, revert, keep, confirmed } })
     ),
   },
   // A person's progress, kept server-side as well as in the browser. The

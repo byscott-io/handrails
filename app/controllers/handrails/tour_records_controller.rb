@@ -15,15 +15,19 @@ module Handrails
       render json: { runs: group(rows) }
     end
 
-    # POST /tour_records/resolve  { delete: [ids], revert: [ids], keep: [ids] }
+    # POST /tour_records/resolve  { delete: [ids], revert: [ids], keep: [ids], confirmed: [ids] }
     # delete is for what the tour created, newest first so a child made
     # later goes before its parent. revert is for what it changed: the
     # record's values from before the tour are put back. keep drops the mark.
+    # A record edited since the tour last touched it may be real work by now,
+    # so it is undone only when its id is in confirmed too: the person saw it
+    # flagged and chose to undo it anyway.
     def resolve
       deleted = []
       reverted = []
       failed = []
       rows = scope.where(id: Array(params[:delete])).order(created_at: :desc, id: :desc)
+      @confirmed = Array(params[:confirmed]).map(&:to_i)
       rows.each { |row| row.updated_kind? ? refuse(row, failed) : destroy_row(row, deleted, failed) }
       scope.where(id: Array(params[:revert])).order(created_at: :desc, id: :desc).each do |row|
         row.updated_kind? ? revert_row(row, reverted, failed) : refuse(row, failed)
@@ -51,6 +55,7 @@ module Handrails
       if record && !Handrails::Tours.can_destroy?(handrails_user, record)
         return failed << { id: row.id, error: I18n.t("handrails.errors.not_allowed") }
       end
+      return failed << changed_since_error(row) if record && unconfirmed_change?(row)
 
       if record.nil? || record.destroy
         row.destroy
@@ -78,6 +83,7 @@ module Handrails
       unless Handrails::Tours.can_revert?(handrails_user, record)
         return failed << { id: row.id, error: I18n.t("handrails.errors.not_allowed") }
       end
+      return failed << changed_since_error(row) if unconfirmed_change?(row)
 
       values = (row.previous || {}).slice(*record.class.column_names)
       if record.update(values)
@@ -89,6 +95,14 @@ module Handrails
       end
     rescue ActiveRecord::ActiveRecordError => e
       failed << { id: row.id, error: e.message }
+    end
+
+    def unconfirmed_change?(row)
+      row.changed_since? && @confirmed.exclude?(row.id)
+    end
+
+    def changed_since_error(row)
+      { id: row.id, error: I18n.t("handrails.errors.changed_since"), changed_since: true }
     end
 
     def group(rows)
