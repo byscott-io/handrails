@@ -4,6 +4,7 @@ import React, {
   useEffect, useLayoutEffect, useRef, useState,
 } from 'react';
 import { placeDocked, placeTooltip, unionRect } from './geometry';
+import { locateAll } from './locate';
 
 const Z = 2147483002;
 
@@ -119,7 +120,10 @@ export default function TourTooltip({
     const place = () => {
       const el = ref.current;
       if (el) {
-        const rects = targets.map((x) => x.getBoundingClientRect());
+        // Clear of everything lit, not just the target: a step that opens a
+        // menu and lights it too must not cover that menu with the card.
+        const lit = step.highlight ? [...targets, ...locateAll(step.highlight, ctx)] : targets;
+        const rects = lit.map((x) => x.getBoundingClientRect());
         const target = unionRect(rects.map((r) => ({ top: r.top, left: r.left, width: r.width, height: r.height })));
         const size = { width: el.offsetWidth, height: el.offsetHeight };
         const viewport = { width: window.innerWidth, height: window.innerHeight };
@@ -136,7 +140,7 @@ export default function TourTooltip({
     };
     place();
     return () => window.cancelAnimationFrame(raf);
-  }, [targets, step, pinned, dockSelector]);
+  }, [targets, step, ctx, pinned, dockSelector]);
 
   // Move focus to the card when a step opens, so a keyboard user lands on it.
   // Hands-on, a field step puts the cursor in its field instead.

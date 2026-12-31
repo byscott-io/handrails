@@ -600,6 +600,36 @@ describe('TourProvider', () => {
     await waitFor(() => expect(card()?.textContent).not.toContain('Open it'));
   });
 
+  it('the card keeps clear of what the step lights, not just its target', async () => {
+    const menuTour = {
+      key: 'menu',
+      title: 'Menu',
+      steps: [{
+        id: 'menu', target: { tour: 'trigger' }, highlight: { tour: 'panel' }, title: 'Your menu',
+      }],
+    };
+    function Starter() {
+      const { start } = useTours();
+      return <button type="button" onClick={() => start('menu', { mode: 'demo' })}>start-menu</button>;
+    }
+    const box = (top, left, width, height) => () => ({
+      top, left, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON() {},
+    });
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <TourProvider tours={[menuTour]} store={memoryStore()} speed={0}>
+          <Starter />
+          <button type="button" data-tour="trigger" ref={(el) => { if (el) el.getBoundingClientRect = box(10, 600, 40, 40); }}>pic</button>
+          <div data-tour="panel" ref={(el) => { if (el) el.getBoundingClientRect = box(60, 400, 240, 300); }}>menu</div>
+        </TourProvider>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByText('start-menu'));
+    await titleIs('Your menu');
+    // Below the panel (which ends at 360), not just below the trigger (50).
+    await waitFor(() => expect(parseFloat(card().style.top)).toBeGreaterThanOrEqual(360));
+  });
+
   it('pauses for real work, then continues or restarts', async () => {
     const store = setup();
     fireEvent.click(screen.getByText('start-hands'));
