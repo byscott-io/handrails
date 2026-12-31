@@ -913,6 +913,21 @@ export function TourProvider({
     return () => window.removeEventListener('keydown', onKey, true);
   }, [run, pause]);
 
+  // A press on the tour's own layers (the dimmed overlay, the spotlight ring,
+  // the card) is not a press on the app. Apps close a menu on any mousedown
+  // that reaches the document from outside it, so without this, clicking
+  // the overlay closes the menu a demo just opened. Stopped at the body, the
+  // portal's own React handlers (on the same node) still run.
+  useEffect(() => {
+    if (!run) return undefined;
+    const types = ['mousedown', 'pointerdown', 'touchstart', 'click'];
+    const shield = (e) => {
+      if (e.target?.closest?.('[data-handrails], [data-tour-ui]')) e.stopPropagation();
+    };
+    types.forEach((t) => document.body.addEventListener(t, shield));
+    return () => types.forEach((t) => document.body.removeEventListener(t, shield));
+  }, [run]);
+
   const list = useMemo(() => Object.values(registry).map((def) => {
     const p = progress[def.key] || null;
     const modes = (def.modes || MODES).filter((m) => handsOn || m !== 'hands_on');

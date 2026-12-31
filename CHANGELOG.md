@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (2026-12-31)
+
+- A press on the tour overlay, spotlight ring or card no longer reaches the
+  app's document listeners, so it cannot close a menu a demo opened.
+
 ## 0.1.0 (2026-12-31)
 
 First release: guided tours, moved out of a private UI library into their own
