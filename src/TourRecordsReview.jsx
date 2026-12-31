@@ -66,11 +66,15 @@ export function TourRecordsReview({ runId, open = true, onClose, onResolved, api
     setChoice(chosen);
     setBusy(true);
     const ids = Object.keys(chosen).map(Number);
+    const flagged = new Set(all.filter((r) => r.changed_since).map((r) => r.id));
     try {
       const result = await api.resolve({
         remove: ids.filter((id) => chosen[id] === 'delete'),
         revert: ids.filter((id) => chosen[id] === 'revert'),
         keep: ids.filter((id) => chosen[id] === 'keep'),
+        // Shown flagged "changed since the tour" and undone anyway: the
+        // server undoes such a record only when told the person chose it.
+        confirmed: ids.filter((id) => flagged.has(id) && chosen[id] !== 'keep'),
       });
       onResolved?.(result);
       if (result.failed?.length) setFailed(result.failed);

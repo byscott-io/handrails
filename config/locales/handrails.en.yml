@@ -1,0 +1,9 @@
+en:
+  handrails:
+    errors:
+      not_signed_in: Sign in to see guided tours
+      not_installed: Tour records are not set up in this app
+      not_allowed: You cannot delete this one
+      not_deleted: Could not delete this one
+      not_reverted: Could not put this one back
+      changed_since: Changed since the tour, so it was kept. Choose it again to undo it anyway.
