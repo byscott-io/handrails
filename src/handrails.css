@@ -1,0 +1,194 @@
+/*
+ * handrails: the tour card, highlight ring, menus and the records dialog.
+ *
+ * Plain CSS, so an app needs no CSS build: import it once.
+ *
+ *   import '@byscott-io/handrails/handrails.css';
+ *
+ * Theme it by setting the custom properties below on :root (or any ancestor),
+ * for example to your own palette's variables, and again under your dark-mode
+ * selector. Everything here is scoped to [data-handrails], so none of it
+ * reaches the rest of the page.
+ */
+:root {
+  --handrails-surface: #ffffff;
+  --handrails-surface-alt: #f9fafb;
+  --handrails-fg: #111827;
+  --handrails-fg-soft: #374151;
+  --handrails-fg-muted: #6b7280;
+  --handrails-line: #e5e7eb;
+  --handrails-accent: #4f46e5;
+  --handrails-accent-hover: #4338ca;
+  --handrails-link: #4f46e5;
+  --handrails-on-accent: #ffffff;
+  --handrails-danger: #dc2626;
+  --handrails-warning: #d97706;
+  /* The highlight ring and the card's glow. */
+  --handrails-spotlight: #4f46e5;
+  /* The shade over everything but the highlighted element. */
+  --handrails-dim: rgb(0 0 0 / 0.4);
+  /* Above the app's own overlays. */
+  --handrails-z: 9999;
+}
+
+[data-handrails], [data-handrails] *, [data-handrails] *::before, [data-handrails] *::after {
+  box-sizing: border-box;
+}
+[data-handrails] button { cursor: pointer; font: inherit; }
+[data-handrails] button:disabled { cursor: default; }
+
+/* The highlight ring draws in with a glow that settles, and the card fades
+   and rises in on each step. Off for reduced motion. */
+@keyframes hr-tour-ring-in {
+  0% { opacity: 0; transform: scale(1.12); box-shadow: 0 0 0 0 color-mix(in srgb, var(--handrails-spotlight) 0%, transparent); }
+  55% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 8px color-mix(in srgb, var(--handrails-spotlight) 45%, transparent), 0 0 28px color-mix(in srgb, var(--handrails-spotlight) 70%, transparent); }
+  100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 3px color-mix(in srgb, var(--handrails-spotlight) 25%, transparent), 0 0 14px color-mix(in srgb, var(--handrails-spotlight) 45%, transparent); }
+}
+@keyframes hr-tour-card-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hr-tour-ring-out { to { opacity: 0; } }
+.hr-tour-ring {
+  border: 2px solid var(--handrails-spotlight);
+  border-radius: 0.375rem;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--handrails-spotlight) 25%, transparent), 0 0 14px color-mix(in srgb, var(--handrails-spotlight) 45%, transparent);
+  animation: hr-tour-ring-in 650ms ease-out both;
+}
+.hr-tour-card {
+  border-color: var(--handrails-spotlight);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--handrails-spotlight) 35%, transparent), 0 10px 30px -6px color-mix(in srgb, var(--handrails-spotlight) 35%, transparent), 0 20px 25px -5px rgb(0 0 0 / 0.1);
+  animation: hr-tour-card-in 260ms ease-out both;
+}
+/* Its own animation: the entrance one holds its end state, which would
+   override a plain opacity change. */
+.hr-tour-ring[data-tour-leaving] { animation: hr-tour-ring-out 180ms ease-in forwards; }
+.hr-tour-card[data-tour-settled] { transition: top 280ms ease, left 280ms ease; }
+.hr-tour-card[data-tour-dragging] { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hr-tour-ring, .hr-tour-card { animation: none; transition: none; }
+  .hr-tour-ring[data-tour-leaving] { opacity: 0; }
+}
+
+/* The built-in Dropdown and Modal (src/widgets.jsx), for apps that do not
+   supply their own. */
+.hr-dropdown { position: relative; display: inline-flex; align-items: center; }
+.hr-dropdown-panel {
+  position: absolute; top: 100%; left: 0; margin-top: 0.5rem; padding: 0.375rem 0;
+  background: var(--handrails-surface); color: var(--handrails-fg);
+  border: 1px solid var(--handrails-line); border-radius: 0.5rem;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  z-index: var(--handrails-z);
+}
+.hr-dropdown-panel.hr-dropdown-right { left: auto; right: 0; }
+.hr-modal-backdrop {
+  position: fixed; inset: 0; z-index: var(--handrails-z);
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+  background: var(--handrails-dim);
+}
+.hr-modal {
+  width: 100%; max-width: 40rem; max-height: 90vh; display: flex; flex-direction: column;
+  background: var(--handrails-surface); color: var(--handrails-fg);
+  border: 1px solid var(--handrails-line); border-radius: 0.5rem;
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+.hr-modal-head { padding: 1rem 1.25rem 0.5rem; }
+.hr-modal-title { margin: 0; font-size: 1.125rem; font-weight: 600; }
+.hr-modal-sub { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--handrails-fg-muted); }
+.hr-modal-body { padding: 0.5rem 1.25rem 1rem; overflow-y: auto; }
+.hr-modal-foot { padding: 0.75rem 1.25rem; border-top: 1px solid var(--handrails-line); }
+
+/* Layout and color utilities the components use, scoped to handrails. */
+:is([data-handrails], [data-handrails] *).absolute { position: absolute; }
+:is([data-handrails], [data-handrails] *).bg-accent { background-color: var(--handrails-accent); }
+:is([data-handrails], [data-handrails] *).bg-on-accent\/25 { background-color: color-mix(in srgb, var(--handrails-on-accent) 25%, transparent); }
+:is([data-handrails], [data-handrails] *).bg-surface { background-color: var(--handrails-surface); }
+:is([data-handrails], [data-handrails] *).bg-surface-alt { background-color: var(--handrails-surface-alt); }
+:is([data-handrails], [data-handrails] *).block { display: block; }
+:is([data-handrails], [data-handrails] *).border { border: 1px solid var(--handrails-line); }
+:is([data-handrails], [data-handrails] *).border-line { border-color: var(--handrails-line); }
+:is([data-handrails], [data-handrails] *).border-t { border-top: 1px solid var(--handrails-line); }
+:is([data-handrails], [data-handrails] *).cursor-move { cursor: move; }
+:is([data-handrails], [data-handrails] *).duration-700 { transition-duration: 700ms; }
+:is([data-handrails], [data-handrails] *).fixed { position: fixed; }
+:is([data-handrails], [data-handrails] *).flex { display: flex; }
+:is([data-handrails], [data-handrails] *).flex-wrap { flex-wrap: wrap; }
+:is([data-handrails], [data-handrails] *).font-semibold { font-weight: 600; }
+:is([data-handrails], [data-handrails] *).gap-1 { gap: 0.25rem; }
+:is([data-handrails], [data-handrails] *).gap-1\.5 { gap: 0.375rem; }
+:is([data-handrails], [data-handrails] *).gap-2 { gap: 0.5rem; }
+:is([data-handrails], [data-handrails] *).gap-3 { gap: 0.75rem; }
+:is([data-handrails], [data-handrails] *).h-3\.5 { height: 0.875rem; }
+:is([data-handrails], [data-handrails] *).h-4 { height: 1rem; }
+:is([data-handrails], [data-handrails] *).h-5 { height: 1.25rem; }
+:is([data-handrails], [data-handrails] *).h-8 { height: 2rem; }
+:is([data-handrails], [data-handrails] *).hr-dim { background-color: var(--handrails-dim); }
+:is([data-handrails], [data-handrails] *).inset-y-0 { top: 0; bottom: 0; }
+:is([data-handrails], [data-handrails] *).items-baseline { align-items: baseline; }
+:is([data-handrails], [data-handrails] *).items-center { align-items: center; }
+:is([data-handrails], [data-handrails] *).justify-between { justify-content: space-between; }
+:is([data-handrails], [data-handrails] *).justify-center { justify-content: center; }
+:is([data-handrails], [data-handrails] *).left-0 { left: 0; }
+:is([data-handrails], [data-handrails] *).max-h-\[70vh\] { max-height: 70vh; }
+:is([data-handrails], [data-handrails] *).max-w-\[calc\(100vw-1rem\)\] { max-width: calc(100vw - 1rem); }
+:is([data-handrails], [data-handrails] *).min-w-0 { min-width: 0; }
+:is([data-handrails], [data-handrails] *).ml-2 { margin-left: 0.5rem; }
+:is([data-handrails], [data-handrails] *).mt-1 { margin-top: 0.25rem; }
+:is([data-handrails], [data-handrails] *).overflow-hidden { overflow: hidden; }
+:is([data-handrails], [data-handrails] *).overflow-y-auto { overflow-y: auto; }
+:is([data-handrails], [data-handrails] *).p-2 { padding: 0.5rem; }
+:is([data-handrails], [data-handrails] *).p-3 { padding: 0.75rem; }
+:is([data-handrails], [data-handrails] *).p-4 { padding: 1rem; }
+:is([data-handrails], [data-handrails] *).pb-1 { padding-bottom: 0.25rem; }
+:is([data-handrails], [data-handrails] *).pb-2 { padding-bottom: 0.5rem; }
+:is([data-handrails], [data-handrails] *).pointer-events-none { pointer-events: none; }
+:is([data-handrails], [data-handrails] *).pt-1 { padding-top: 0.25rem; }
+:is([data-handrails], [data-handrails] *).pt-2 { padding-top: 0.5rem; }
+:is([data-handrails], [data-handrails] *).px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+:is([data-handrails], [data-handrails] *).px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+:is([data-handrails], [data-handrails] *).px-4 { padding-left: 1rem; padding-right: 1rem; }
+:is([data-handrails], [data-handrails] *).py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+:is([data-handrails], [data-handrails] *).py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+:is([data-handrails], [data-handrails] *).py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+:is([data-handrails], [data-handrails] *).py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+:is([data-handrails], [data-handrails] *).py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+:is([data-handrails], [data-handrails] *).relative { position: relative; }
+:is([data-handrails], [data-handrails] *).rounded { border-radius: 0.25rem; }
+:is([data-handrails], [data-handrails] *).rounded-full { border-radius: 9999px; }
+:is([data-handrails], [data-handrails] *).rounded-lg { border-radius: 0.5rem; }
+:is([data-handrails], [data-handrails] *).rounded-md { border-radius: 0.375rem; }
+:is([data-handrails], [data-handrails] *).select-none { user-select: none; }
+:is([data-handrails], [data-handrails] *).shadow-lg { box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
+:is([data-handrails], [data-handrails] *).shrink-0 { flex-shrink: 0; }
+:is([data-handrails], [data-handrails] *).text-base { font-size: 1rem; line-height: 1.5rem; }
+:is([data-handrails], [data-handrails] *).text-danger { color: var(--handrails-danger); }
+:is([data-handrails], [data-handrails] *).text-fg { color: var(--handrails-fg); }
+:is([data-handrails], [data-handrails] *).text-fg-muted { color: var(--handrails-fg-muted); }
+:is([data-handrails], [data-handrails] *).text-fg-soft { color: var(--handrails-fg-soft); }
+:is([data-handrails], [data-handrails] *).text-link { color: var(--handrails-link); }
+:is([data-handrails], [data-handrails] *).text-on-accent { color: var(--handrails-on-accent); }
+:is([data-handrails], [data-handrails] *).text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+:is([data-handrails], [data-handrails] *).text-warning { color: var(--handrails-warning); }
+:is([data-handrails], [data-handrails] *).text-xs { font-size: 0.75rem; line-height: 1rem; }
+:is([data-handrails], [data-handrails] *).touch-none { touch-action: none; }
+:is([data-handrails], [data-handrails] *).tracking-wide { letter-spacing: 0.025em; }
+:is([data-handrails], [data-handrails] *).transition-opacity { transition-property: opacity; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+:is([data-handrails], [data-handrails] *).truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is([data-handrails], [data-handrails] *).uppercase { text-transform: uppercase; }
+:is([data-handrails], [data-handrails] *).w-3\.5 { width: 0.875rem; }
+:is([data-handrails], [data-handrails] *).w-4 { width: 1rem; }
+:is([data-handrails], [data-handrails] *).w-5 { width: 1.25rem; }
+:is([data-handrails], [data-handrails] *).w-72 { width: 18rem; }
+:is([data-handrails], [data-handrails] *).w-8 { width: 2rem; }
+:is([data-handrails], [data-handrails] *).w-80 { width: 20rem; }
+:is([data-handrails], [data-handrails] *).w-full { width: 100%; }
+:is([data-handrails], [data-handrails] *).hover\:bg-surface-alt:hover { background-color: var(--handrails-surface-alt); }
+:is([data-handrails], [data-handrails] *).hover\:bg-accent-hover:hover { background-color: var(--handrails-accent-hover); }
+:is([data-handrails], [data-handrails] *).hover\:text-fg:hover { color: var(--handrails-fg); }
+:is([data-handrails], [data-handrails] *).hover\:underline:hover { text-decoration: underline; }
+:is([data-handrails], [data-handrails] *).disabled\:opacity-50:disabled { opacity: 0.5; }
+:is([data-handrails], [data-handrails] *).placeholder\:text-fg-muted::placeholder { color: var(--handrails-fg-muted); }
+:is([data-handrails], [data-handrails] *).space-y-2 > * + * { margin-top: 0.5rem; }
+:is([data-handrails], [data-handrails] *).space-y-4 > * + * { margin-top: 1rem; }
+:is([data-handrails], [data-handrails] *).divide-y > * + * { border-top: 1px solid var(--handrails-line); }
+:is([data-handrails], [data-handrails] *).divide-line > * + * { border-color: var(--handrails-line); }

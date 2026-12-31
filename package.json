@@ -1,0 +1,76 @@
+{
+  "name": "@byscott-io/handrails",
+  "version": "0.1.0",
+  "description": "Guided tours for React apps: a self-playing demo or a hands-on walkthrough of the real UI, with narration",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./handrails.css": "./dist/handrails.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "build": "rollup -c && node scripts/copy-css.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "prepublishOnly": "yarn build"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "react-router-dom": "^6.0.0 || ^7.0.0"
+  },
+  "devDependencies": {
+    "@byscott-io/eslint-config": "^0.3.1",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "esbuild": "^0.28.2",
+    "eslint": "^10",
+    "jsdom": "^31.0.0",
+    "react": "^19",
+    "react-dom": "^19",
+    "react-router-dom": "^7",
+    "rollup": "^4.68.2",
+    "rollup-plugin-esbuild": "^6.2.1",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byscott-io/handrails.git"
+  },
+  "homepage": "https://github.com/byscott-io/handrails",
+  "keywords": [
+    "guided-tour",
+    "product-tour",
+    "onboarding",
+    "walkthrough",
+    "demo",
+    "react",
+    "rails"
+  ],
+  "author": "Scott Gibson",
+  "publishConfig": {
+    "access": "public"
+  },
+  "resolutions": {
+    "minimatch": "^11.0.10"
+  }
+}
