@@ -22,6 +22,7 @@ Metrics/BlockLength:
   Exclude:
     - "spec/**/*"
     - "*.gemspec"
+    - "lib/tasks/*.rake"
 
 # The same limits as the library this code came from: a tour step's checks
 # read best as one list.

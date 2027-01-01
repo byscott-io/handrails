@@ -1,0 +1,30 @@
+# Demo data for the dummy app's sandboxes (docs/SANDBOXES.md).
+_defaults: &person
+  joined_on: -30d
+
+Tag:
+  - ref: youth
+    name: Youth
+  - ref: visitors
+    name: First-time visitors
+
+Person:
+  - ref: jane
+    <<: *person
+    name: Jane Carter
+    tags: [youth, visitors]
+  - ref: sam
+    name: Sam Ortiz
+    joined_on: -1y
+
+Note:
+  - person: jane
+    author: $user
+    body: Visited after surgery; meals arranged through Friday.
+    created_at: -3d@09:30
+  - person: sam
+    body: Asked about the youth retreat.
+    created_at: -2h
+
+Goal:
+  - name: Welcome every visitor within a week

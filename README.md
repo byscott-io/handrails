@@ -160,6 +160,14 @@ recording, and unchanged wording is never paid for twice. Add `aws-sdk-polly`
 and `aws-sdk-s3` to your Gemfile. Use `DRY_RUN=1` to count the characters
 first.
 
+### Demo accounts for marketing tours
+
+A visitor with no account can be signed into a **sandbox**: a throwaway
+account with demo data, built ahead in a warm pool and deleted when it
+expires. It is the real app, so they can watch a tour and then try it. The
+demo data is one YAML file whose rows link to each other by name. See
+[docs/SANDBOXES.md](https://github.com/byscott-io/handrails/blob/master/docs/SANDBOXES.md).
+
 ## License
 
 MIT

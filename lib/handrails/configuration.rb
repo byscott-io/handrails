@@ -45,6 +45,8 @@ module Handrails
     # (key, container) -> the narration script for a wording key. I18n by
     # default; an app with per-account wording passes its own.
     attr_accessor :narration_text
+    # Throwaway demo accounts for marketing tours (Handrails::SandboxConfig).
+    attr_reader :sandbox
 
     def initialize
       @parent_controller = "ActionController::Base"
@@ -59,6 +61,7 @@ module Handrails
       @label = nil
       @narration = nil
       @narration_text = ->(key, _container) { I18n.t(key, default: key) }
+      @sandbox = SandboxConfig.new
     end
   end
 end
