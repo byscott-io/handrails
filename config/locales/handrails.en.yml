@@ -7,3 +7,8 @@ en:
       not_deleted: Could not delete this one
       not_reverted: Could not put this one back
       changed_since: Changed since the tour, so it was kept. Choose it again to undo it anyway.
+      sandboxes_off: Demo accounts are not set up in this app
+      not_a_sandbox: This is not a demo account
+      sandbox_gone: This demo has expired
+      sandbox_date: Choose a day from today to %{date}
+      sandbox_email: Enter a valid email address

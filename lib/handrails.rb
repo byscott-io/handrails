@@ -3,6 +3,7 @@
 require "active_support"
 require "active_support/core_ext"
 require_relative "handrails/version"
+require_relative "handrails/sandbox_config"
 require_relative "handrails/configuration"
 
 # Guided tours for Rails + React. This gem is the Rails engine: it stores
@@ -32,5 +33,7 @@ require_relative "handrails/tour_changes"
 require_relative "handrails/tour_check"
 require_relative "handrails/tour_catalog"
 require_relative "handrails/tour_narration"
+require_relative "handrails/sandbox_data"
+require_relative "handrails/sandboxes"
 require_relative "handrails/tracking" if defined?(ActionController)
 require_relative "handrails/engine" if defined?(Rails::Engine)

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Sandboxes (docs/SANDBOXES.md): throwaway demo accounts for marketing
+  tours. A warm pool of ready ones, claimed by one visitor each; expiry at
+  midnight on a day the visitor chooses, never sooner than an hour after
+  their last visit and never past a cap; exact cleanup of every record
+  created in one; demo data from a YAML file with rows linked by ref and
+  relative dates; an emailed link back in; demo.* events with no user or
+  account id. Rails side only; the browser pieces follow.
+
 ## 0.1.2 (2026-12-31)
 
 - The step card keeps clear of everything the step lights (its highlight

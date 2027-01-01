@@ -20,4 +20,23 @@ namespace :handrails do
       puts "#{line}, #{result[:characters]} characters"
     end
   end
+
+  namespace :sandbox do
+    desc "Build one sandbox from the demo data and roll it back, to prove the file loads"
+    task check: :environment do
+      data = Handrails::SandboxData.new
+      abort "[handrails] no demo data at #{data.path}" unless data.exists?
+      ActiveRecord::Base.transaction do
+        made = Handrails.config.sandbox.create_account.call(Handrails::Sandbox.new(id: 0))
+        refs = data.load!(container: made.fetch(:container), user: made.fetch(:user))
+        puts "[handrails] #{data.path} loads: #{refs.size} named rows"
+        raise ActiveRecord::Rollback
+      end
+    end
+
+    desc "Delete expired sandboxes and top up the warm pool now"
+    task sweep: :environment do
+      puts "[handrails] sandboxes: #{Handrails::Sandboxes.sweep!}"
+    end
+  end
 end

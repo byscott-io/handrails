@@ -3,6 +3,7 @@
 require "rails"
 require "active_record/railtie"
 require "action_controller/railtie"
+require "active_job/railtie"
 require "handrails"
 
 module Dummy
@@ -16,5 +17,7 @@ module Dummy
     config.action_dispatch.show_exceptions = :all
     config.filter_parameters += %i[password token]
     config.logger = Logger.new(nil)
+    config.active_job.queue_adapter = :test
+    config.cache_store = :memory_store # rate limits
   end
 end

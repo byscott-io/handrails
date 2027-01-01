@@ -17,6 +17,28 @@ ActiveRecord::Schema.define do
     t.references :account
     t.string :role, null: false, default: "member"
   end
+  # For the sandbox data loader.
+  create_table(:tags) do |t|
+    t.references :account
+    t.string :name
+  end
+  create_table(:people) do |t|
+    t.references :account
+    t.string :name
+    t.date :joined_on
+    t.timestamps
+  end
+  create_table(:taggings) do |t|
+    t.references :person
+    t.references :tag
+  end
+  create_table(:notes) do |t|
+    t.references :account
+    t.references :person
+    t.references :author
+    t.string :body
+    t.timestamps
+  end
   create_table(:goals) do |t|
     t.references :account
     t.string :name
