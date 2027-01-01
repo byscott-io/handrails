@@ -1,4 +1,6 @@
 import DEFAULTS from './defaults';
+import ES from './defaults.es';
+import FR from './defaults.fr';
 import { Modal, Dropdown } from './widgets';
 
 // The tour code's one door into the app around it. Nothing else under src/
@@ -20,9 +22,25 @@ export function interpolate(text, vars) {
   ));
 }
 
-// handrails' own English for a key, or the key itself when it has none.
+// handrails' own wording, by language. English is complete; another language
+// falls back to English for any key it lacks.
+export const TRANSLATIONS = { es: ES, fr: FR };
+
+// The page's language: the host's locale setting, else <html lang>, else
+// English. "es-MX" reads the es wording.
+export function currentLocale() {
+  const configured = host?.locale;
+  const fromPage = typeof document !== 'undefined' ? document.documentElement.lang : '';
+  return String(configured || fromPage || 'en').toLowerCase().split(/[-_]/)[0];
+}
+
+// handrails' own wording for a key in the page's language, or the key itself
+// when it has none.
 export function defaultTerm(key, vars) {
-  const text = Object.prototype.hasOwnProperty.call(DEFAULTS, key) ? DEFAULTS[key] : key;
+  const own = TRANSLATIONS[currentLocale()];
+  let text = key;
+  if (own && Object.prototype.hasOwnProperty.call(own, key)) text = own[key];
+  else if (Object.prototype.hasOwnProperty.call(DEFAULTS, key)) text = DEFAULTS[key];
   return interpolate(text, vars);
 }
 
@@ -93,6 +111,9 @@ const defaultHost = {
   // demo.signup_clicked), for the app's analytics: (name, props). props carry
   // sandbox_id and demo, never a user or account id.
   onDemoEvent: () => {},
+  // The language for handrails' own wording ("es", "fr"). null follows the
+  // page's <html lang>.
+  locale: null,
   // A person's progress, kept server-side as well as in the browser. The
   // default keeps it in the browser only.
   loadSetting: async () => null,

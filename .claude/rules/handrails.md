@@ -6,6 +6,10 @@
   `host.test.jsx` fails if one does. Add a host hook rather than an import.
 - Every user-visible string goes through the host's `t(key)`, with an English
   default in `src/defaults.js`. No literals in components.
+- Every string exists in every language: a key added to `src/defaults.js`
+  or `config/locales/handrails.en.yml` goes into the `.es` and `.fr`
+  files in the same change. `locales.test.js` and `locale_parity_spec.rb`
+  fail otherwise, because at runtime English would fill the gap silently.
 - Styling is `src/handrails.css`: plain CSS on `--handrails-*` custom
   properties, so an app needs no CSS build and can theme it by setting them.
   The components use a small set of utility class names, all defined in that

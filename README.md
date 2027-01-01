@@ -170,6 +170,13 @@ demo data is one YAML file whose rows link to each other by name.
 the demo bar inside the app. See
 [docs/SANDBOXES.md](https://github.com/byscott-io/handrails/blob/master/docs/SANDBOXES.md).
 
+## Languages
+
+handrails ships English, Spanish and French. The browser wording follows the
+page's `<html lang>` (`es-MX` reads Spanish); set `configureTourHost({ locale: 'fr' })`
+to choose it yourself, and a language handrails lacks reads English. A host
+`t()` that knows a key always wins. The engine's messages use Rails' I18n.
+
 ## License
 
 MIT
