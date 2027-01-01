@@ -165,7 +165,9 @@ first.
 A visitor with no account can be signed into a **sandbox**: a throwaway
 account with demo data, built ahead in a warm pool and deleted when it
 expires. It is the real app, so they can watch a tour and then try it. The
-demo data is one YAML file whose rows link to each other by name. See
+demo data is one YAML file whose rows link to each other by name.
+`SandboxLaunch` is the button on a marketing page, and `SandboxBanner` is
+the demo bar inside the app. See
 [docs/SANDBOXES.md](https://github.com/byscott-io/handrails/blob/master/docs/SANDBOXES.md).
 
 ## License

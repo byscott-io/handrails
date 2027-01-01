@@ -1,4 +1,4 @@
-export { TourProvider, useTours, useOptionalTours, MODES } from './TourContext';
+export { TourProvider, useTours, useOptionalTours, subscribeTourEvents, MODES } from './TourContext';
 export { TourMenu, TourResumeChip } from './TourMenu';
 export { HelpMenu } from './HelpMenu';
 export { locate, locateAll, accessibleName } from './locate';
@@ -7,3 +7,6 @@ export { TourRecordsReview } from './TourRecordsReview';
 export { checkTours } from './check';
 export { configureTourHost, resetTourHost, tourHost, defaultTerm, interpolate } from './host';
 export { Modal, Dropdown } from './widgets';
+export { SandboxLaunch } from './SandboxLaunch';
+export { SandboxBanner } from './SandboxBanner';
+export { expiryWording } from './sandbox';

@@ -8,7 +8,14 @@
   their last visit and never past a cap; exact cleanup of every record
   created in one; demo data from a YAML file with rows linked by ref and
   relative dates; an emailed link back in; demo.* events with no user or
-  account id. Rails side only; the browser pieces follow.
+  account id.
+- In the browser: `SandboxLaunch` (a marketing page's button: claim, sign
+  in, go to the app) and `SandboxBanner` (the demo bar, with its expiry date
+  picker, "Email me this demo", sign-up link, and the welcome dialog that
+  waits for the data before starting the demo tour). demo.step,
+  demo.finished and demo.signup_clicked through the host's `onDemoEvent`.
+- `subscribeTourEvents(listener)`: every tour event, without threading
+  `onEvent` through the provider.
 
 ## 0.1.2 (2026-12-31)
 

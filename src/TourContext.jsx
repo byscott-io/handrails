@@ -115,6 +115,14 @@ function waitsOnApp(mode, action, doneWhen) {
   return mode === 'hands_on' && !manualOnly(doneWhen) && !performsOnNext(action);
 }
 
+// Listeners outside the provider's own onEvent, such as the sandbox banner
+// reporting a demo's progress. Returns the unsubscribe.
+const tourListeners = new Set();
+export function subscribeTourEvents(listener) {
+  tourListeners.add(listener);
+  return () => { tourListeners.delete(listener); };
+}
+
 export function TourProvider({
   tours,
   children,
@@ -201,7 +209,11 @@ export function TourProvider({
 
   const emit = useCallback((type, extra = {}) => {
     const r = runRef.current;
-    onEvent?.({ type, tourKey: extra.tourKey || r?.tourKey, mode: extra.mode || r?.mode, ...extra });
+    const event = { type, tourKey: extra.tourKey || r?.tourKey, mode: extra.mode || r?.mode, ...extra };
+    onEvent?.(event);
+    tourListeners.forEach((listener) => {
+      try { listener(event); } catch { /* a listener's failure is not the tour's */ }
+    });
   }, [onEvent]);
 
   // Load the saved progress (server copy merged with the local one), once

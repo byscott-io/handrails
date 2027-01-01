@@ -192,3 +192,41 @@
 :is([data-handrails], [data-handrails] *).space-y-4 > * + * { margin-top: 1rem; }
 :is([data-handrails], [data-handrails] *).divide-y > * + * { border-top: 1px solid var(--handrails-line); }
 :is([data-handrails], [data-handrails] *).divide-line > * + * { border-color: var(--handrails-line); }
+
+/* Sandboxes: the demo banner, the launch button and their dialogs. */
+@keyframes hr-spin { to { transform: rotate(360deg); } }
+[data-handrails] .hr-btn, [data-handrails].hr-btn {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.375rem 0.875rem;
+  border: 1px solid var(--handrails-line); border-radius: 0.375rem; background: var(--handrails-surface);
+  color: var(--handrails-fg); font-size: 0.875rem; line-height: 1.25rem; text-decoration: none; white-space: nowrap;
+}
+[data-handrails] .hr-btn:disabled { opacity: 0.7; }
+[data-handrails] .hr-btn-primary {
+  border-color: var(--handrails-accent); background: var(--handrails-accent); color: var(--handrails-on-accent);
+}
+[data-handrails] .hr-btn-primary:hover:not(:disabled) { background: var(--handrails-accent-hover); }
+[data-handrails] .hr-spinner {
+  width: 0.875rem; height: 0.875rem; border-radius: 9999px; border: 2px solid currentColor;
+  border-right-color: transparent; animation: hr-spin 0.8s linear infinite;
+}
+[data-handrails].hr-sandbox-launch { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0.375rem; }
+[data-handrails] .hr-sandbox-error, [data-handrails].hr-sandbox-error { margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--handrails-danger); }
+[data-handrails].hr-sandbox-bar {
+  position: sticky; top: 0; z-index: calc(var(--handrails-z) - 2);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.375rem 1rem;
+  background: var(--handrails-surface-alt); border-bottom: 1px solid var(--handrails-line);
+  color: var(--handrails-fg-soft); font-size: 0.875rem;
+}
+[data-handrails] .hr-sandbox-label { font-weight: 600; color: var(--handrails-fg); }
+[data-handrails] .hr-sandbox-actions { display: flex; align-items: center; gap: 1rem; margin-left: auto; }
+[data-handrails] .hr-sandbox-link {
+  padding: 0; border: 0; background: none; color: var(--handrails-link); text-decoration: underline;
+  text-underline-offset: 2px;
+}
+[data-handrails].hr-sandbox-foot { display: flex; justify-content: flex-end; gap: 0.5rem; }
+[data-handrails].hr-field { display: flex; flex-direction: column; gap: 0.375rem; font-size: 0.875rem; color: var(--handrails-fg-soft); }
+[data-handrails] .hr-input {
+  padding: 0.375rem 0.5rem; border: 1px solid var(--handrails-line); border-radius: 0.375rem;
+  background: var(--handrails-surface); color: var(--handrails-fg); font: inherit;
+}
+@media (prefers-reduced-motion: reduce) { [data-handrails] .hr-spinner { animation-duration: 2.4s; } }
