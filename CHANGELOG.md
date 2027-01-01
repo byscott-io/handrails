@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 (2027-01-01)
 
 - Spanish and French. handrails' own wording (src/defaults.es.js,
   defaults.fr.js) and the engine's messages (config/locales) in both. The

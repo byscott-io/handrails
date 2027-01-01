@@ -117,7 +117,7 @@ describe('SandboxBanner', () => {
   });
 
   it('keeps the demo to a chosen day, within the limit', async () => {
-    const later = sandbox({ keep_until: '2098-06-01', expires_at: '2098-06-01T23:59:59.999Z' });
+    const later = sandbox({ keep_until: '2098-06-01', expires_at: '2098-06-01T23:59:59.999Z', time_zone: 'UTC' });
     const keep = vi.fn().mockResolvedValue({ sandbox: later });
     configureTourHost({ sandbox: { show: vi.fn().mockResolvedValue({ sandbox: sandbox() }), keep } });
     renderBanner();
