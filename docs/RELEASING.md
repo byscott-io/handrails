@@ -24,10 +24,17 @@ final and committed before anything is built or published.
 6. **Verify the artifacts.** Install the packed tarball into a real app (copy
    it into the app's `node_modules/@byscott-io/handrails`), build the app, and
    play its tours in a browser.
-7. `bundle exec rake build` puts the gem in `pkg/handrails-X.Y.Z.gem`. Use
-   `rake build`, not `gem build`, which drops the file in the repo root.
-8. Publish npm to **public npm**: `npm publish` (`publishConfig.access` is
-   `public`, which a scoped package's first publish needs).
+7. `rm -f pkg/*.gem && bundle exec rake build` puts the gem in
+   `pkg/handrails-X.Y.Z.gem`. Use `rake build`, not `gem build`, which drops
+   the file in the repo root. Clear `pkg/` first: rake leaves every earlier
+   version there, and a `gem push pkg/*.gem` then tries the oldest first.
+   Build from the release tag, since `dist/` is whatever the last
+   `yarn build` left, on whatever branch that was.
+8. Publish npm to **public npm**:
+   `npm publish --registry https://registry.npmjs.org` (`publishConfig.access`
+   is `public`, which a scoped package's first publish needs). Naming the
+   registry keeps a user-level `@byscott-io` mapping from sending it to
+   GitHub Packages instead.
 9. Publish npm to **GitHub Packages** too. Apps that resolve `@byscott-io`
    from GitHub Packages cannot see a release that only reached public npm.
    ```
