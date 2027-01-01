@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Spanish and French. handrails' own wording (src/defaults.es.js,
+  defaults.fr.js) and the engine's messages (config/locales) in both. The
+  browser wording follows the page's `<html lang>`, or the host's new
+  `locale` setting; a language it lacks reads English. Nothing to change
+  for an app whose host `t()` already supplies the wording.
+
 ## 0.2.0 (2027-01-01)
 
 - Sandboxes (docs/SANDBOXES.md): throwaway demo accounts for marketing

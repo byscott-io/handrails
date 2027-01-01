@@ -1,0 +1,14 @@
+es:
+  handrails:
+    errors:
+      not_signed_in: Inicia sesión para ver los recorridos guiados
+      not_installed: Los registros de recorridos no están configurados en esta aplicación
+      not_allowed: No puedes eliminar este elemento
+      not_deleted: No se pudo eliminar este elemento
+      not_reverted: No se pudo revertir este elemento
+      changed_since: "Cambió después del recorrido, así que se conservó. Elígelo de nuevo para deshacerlo de todos modos."
+      sandboxes_off: Las cuentas de demostración no están configuradas en esta aplicación
+      not_a_sandbox: Esta no es una cuenta de demostración
+      sandbox_gone: Esta demo ha vencido
+      sandbox_date: "Elige un día entre hoy y el %{date}"
+      sandbox_email: Ingresa un correo electrónico válido

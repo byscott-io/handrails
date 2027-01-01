@@ -1,0 +1,14 @@
+fr:
+  handrails:
+    errors:
+      not_signed_in: Connectez-vous pour voir les visites guidées
+      not_installed: "Les enregistrements de visites ne sont pas configurés dans cette application"
+      not_allowed: "Vous ne pouvez pas supprimer cet élément"
+      not_deleted: "Impossible de supprimer cet élément"
+      not_reverted: "Impossible de rétablir cet élément"
+      changed_since: "Modifié depuis la visite, il a donc été conservé. Choisissez-le à nouveau pour l'annuler quand même."
+      sandboxes_off: "Les comptes de démonstration ne sont pas configurés dans cette application"
+      not_a_sandbox: "Ceci n'est pas un compte de démonstration"
+      sandbox_gone: "Cette démo a expiré"
+      sandbox_date: "Choisissez un jour entre aujourd'hui et le %{date}"
+      sandbox_email: "Saisissez une adresse e-mail valide"
