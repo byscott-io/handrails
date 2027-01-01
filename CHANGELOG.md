@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2027-01-01)
 
 - Sandboxes (docs/SANDBOXES.md): throwaway demo accounts for marketing
   tours. A warm pool of ready ones, claimed by one visitor each; expiry at

@@ -1,6 +1,6 @@
 {
   "name": "@byscott-io/handrails",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Guided tours for React apps: a self-playing demo or a hands-on walkthrough of the real UI, with narration",
   "license": "MIT",
   "type": "module",
