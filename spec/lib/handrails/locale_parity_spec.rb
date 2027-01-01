@@ -13,14 +13,16 @@ RSpec.describe "Handrails locale parity" do # rubocop:disable RSpec/DescribeClas
     out
   end
 
-  def load(lang)
-    flat(YAML.safe_load_file(File.expand_path("../../../config/locales/handrails.#{lang}.yml", __dir__)).fetch(lang))
+  # From the engine root, so the suite also passes when CI runs it against
+  # the built gem rather than this checkout.
+  def load_locale(lang)
+    flat(YAML.safe_load_file(Handrails::Engine.root.join("config/locales/handrails.#{lang}.yml")).fetch(lang))
   end
 
   %w[es fr].each do |lang|
     it "#{lang} has the English keys and placeholders" do
-      en = load("en")
-      tr = load(lang)
+      en = load_locale("en")
+      tr = load_locale(lang)
 
       expect(tr.keys.sort).to eq(en.keys.sort)
       expect(en.keys.reject { |k| tr[k].scan(/%\{\w+\}/).sort == en[k].scan(/%\{\w+\}/).sort }).to be_empty
