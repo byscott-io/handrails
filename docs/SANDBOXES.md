@@ -150,6 +150,65 @@ The pool records a fingerprint of the file and the database schema. After a
 deploy that changes either, unclaimed sandboxes built from the old ones are
 discarded and rebuilt.
 
+**One account model.** Sandboxes are found by their account's id alone, so
+an app must use a single model for the accounts `create_account` returns.
+That is every app with one tenant model, which is the usual case.
+
+## In the browser
+
+Two components, both from `@byscott-io/handrails`.
+
+**`SandboxLaunch`** goes on a marketing page, once per demo:
+
+```jsx
+<SandboxLaunch demo="care_needs" visitorId={analytics.visitorId()} />
+```
+
+A click claims a sandbox, which signs the visitor in, and then the browser
+goes to `sandboxHome` (`/` unless the host sets it). It sends the visitor's
+time zone, so "midnight tonight" is their midnight. Pass `onClaimed` to
+navigate some other way, and `label` or `className` to restyle the button.
+
+**`SandboxBanner`** is mounted once in the app's layout, inside
+`TourProvider`:
+
+```jsx
+<TourProvider tours={tours}>
+  <SandboxBanner />
+  <App />
+</TourProvider>
+```
+
+In an ordinary account it renders nothing. In a sandbox it shows a slim bar:
+
+> **Demo account** · expires <u>at midnight tonight</u> · <u>Email me this demo</u> · [Sign up]
+
+- **The expiry** reads "in 45 minutes" near the end, or "at midnight
+  01/07/2027" for a later day. Clicking it opens a date picker limited to
+  `max_keep_date`.
+- **"Email me this demo"** appears only when the app set `on_email_link`. It
+  asks for an address and sends the link.
+- **Sign up** links to the host's `signupHref`.
+- **Arriving from a launch,** a welcome dialog comes first. From the warm pool
+  it offers **Start the demo** at once. After an empty pool, Start shows a
+  spinner and "Setting up your demo data…" until the server reports the
+  sandbox ready, so nobody moves on before their data exists. Start plays
+  the launch's tour as a demo. "Explore on my own" skips it.
+
+Host settings (`configureTourHost`): `sandbox` (the endpoint calls),
+`sandboxHome`, `signupHref`, and `onDemoEvent`.
+
+### Browser events
+
+`onDemoEvent(name, props)` receives `demo.step` (with `step` and
+`step_index`), `demo.finished` and `demo.signup_clicked`. Like the
+server's events, their props are `sandbox_id` and `demo`, never a user or
+account id. Together with the server's events they make the funnel:
+launched, reached step N, finished, emailed a link (a lead), signed up.
+
+`subscribeTourEvents(listener)` is the general form: every tour event, from
+any component, without threading `onEvent` through the provider.
+
 ## The endpoints
 
 All of them are under the engine's mount point.

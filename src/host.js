@@ -77,6 +77,22 @@ const defaultHost = {
       request('POST', '/tour_records/resolve', { body: { delete: remove, revert, keep, confirmed } })
     ),
   },
+  // Sandboxes (docs/SANDBOXES.md): throwaway demo accounts for marketing
+  // tours, on the engine's endpoints.
+  sandbox: {
+    claim: (body) => request('POST', '/sandboxes', { body }),
+    show: () => request('GET', '/sandbox'),
+    keep: (keepUntil) => request('PATCH', '/sandbox', { body: { keep_until: keepUntil } }),
+    emailLink: (email) => request('POST', '/sandbox/email_link', { body: { email } }),
+  },
+  // Where a visitor lands, signed in, once they have claimed a sandbox.
+  sandboxHome: '/',
+  // The sign-up page the sandbox banner links to.
+  signupHref: '/signup',
+  // The browser's demo.* events (demo.step, demo.finished,
+  // demo.signup_clicked), for the app's analytics: (name, props). props carry
+  // sandbox_id and demo, never a user or account id.
+  onDemoEvent: () => {},
   // A person's progress, kept server-side as well as in the browser. The
   // default keeps it in the browser only.
   loadSetting: async () => null,
