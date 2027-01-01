@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 (2026-12-31)
+
+- The step card keeps clear of everything the step lights (its highlight
+  elements as well as its target), so it no longer covers a menu the step
+  opened and lit.
+
 ## 0.1.1 (2026-12-31)
 
 - A press on the tour overlay, spotlight ring or card no longer reaches the
