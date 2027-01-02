@@ -70,6 +70,19 @@ describe('SandboxLaunch', () => {
     expect(getPendingDemo()).toBe('care');
   });
 
+  it('reuses the sandbox a visitor is already in, opening it on the chosen demo', () => {
+    const claim = vi.fn();
+    const onClaimed = vi.fn();
+    configureTourHost({ sandbox: { claim }, useInSandbox: () => true });
+    render(<SandboxLaunch demo="prayer" onClaimed={onClaimed} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Watch it work' }));
+
+    expect(claim).not.toHaveBeenCalled();
+    expect(onClaimed).toHaveBeenCalledWith(null);
+    expect(getPendingDemo()).toBe('prayer');
+  });
+
   it('says so when the visitor has opened too many', async () => {
     configureTourHost({ sandbox: { claim: vi.fn().mockRejectedValue(Object.assign(new Error('x'), { status: 429 })) } });
     render(<SandboxLaunch demo="care" />);
@@ -143,6 +156,26 @@ describe('SandboxBanner', () => {
 
     expect(await screen.findByText('Sent. Check pat@example.com for your link.')).toBeTruthy();
     expect(emailLink).toHaveBeenCalledWith('pat@example.com');
+  });
+
+  it('reports the demo a reused sandbox plays, not the one it was claimed with', async () => {
+    setPendingDemo('prayer');
+    const onDemoEvent = vi.fn();
+    configureTourHost({ sandbox: { show: vi.fn().mockResolvedValue({ sandbox: sandbox() }) }, onDemoEvent, signupHref: '#signup' });
+    const prayerTour = { ...demoTour, key: 'prayer', title: 'Prayer in a minute' };
+    render(
+      <MemoryRouter>
+        <TourProvider tours={[demoTour, prayerTour]} store={memoryStore()} speed={0} advanceDelay={0} demoDelay={0} demoAdvance={0}>
+          <SandboxBanner pollMs={10} />
+        </TourProvider>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Start the demo' }));
+    await waitFor(() => expect(onDemoEvent).toHaveBeenCalledWith('demo.step', expect.objectContaining({ demo: 'prayer', step_index: 0 })));
+    fireEvent.click(screen.getByRole('link', { name: 'Sign up' }));
+    expect(onDemoEvent).toHaveBeenCalledWith('demo.signup_clicked', { sandbox_id: 7, demo: 'prayer' });
+    expect(onDemoEvent.mock.calls.filter(([, props]) => props.demo === 'care')).toEqual([]);
   });
 
   it('reports the demo\'s steps and the sign-up click, with no user or account id', async () => {

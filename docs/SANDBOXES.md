@@ -169,6 +169,12 @@ goes to `sandboxHome` (`/` unless the host sets it). It sends the visitor's
 time zone, so "midnight tonight" is their midnight. Pass `onClaimed` to
 navigate some other way, and `label` or `className` to restyle the button.
 
+A visitor already signed into a sandbox reuses it. The host says so with
+`useInSandbox`, a hook returning true in a sandbox account (the default is
+false). A click then claims nothing: it opens `sandboxHome` on the chosen
+demo, so a second demo from the marketing page makes no second account and
+does not count against the rate limit. `onClaimed`, if given, gets `null`.
+
 **`SandboxBanner`** is mounted once in the app's layout, inside
 `TourProvider`:
 

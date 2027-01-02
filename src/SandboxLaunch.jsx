@@ -1,20 +1,29 @@
 import React, { useState } from 'react';
-import { tourHost, useTourTerm } from './host';
+import { tourHost, useTourInSandbox, useTourTerm } from './host';
 import { browserTimeZone, setPendingDemo } from './sandbox';
 
 // The button on a marketing page that opens a demo (docs/SANDBOXES.md). A
 // click claims a sandbox (a POST, so crawlers never take one), which signs
 // the visitor in; then the browser goes to the app, where SandboxBanner
-// plays the demo tour.
+// plays the demo tour. A visitor already in a sandbox (the host's
+// useInSandbox) reuses it: no second claim, so no second account and no
+// count against the rate limit; onClaimed gets null.
 //
 //   <SandboxLaunch demo="care_needs" visitorId={analytics.visitorId()} />
 export function SandboxLaunch({ demo, visitorId, label, className, onClaimed }) {
   const t = useTourTerm();
+  const inSandbox = useTourInSandbox();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
   const launch = async () => {
     const host = tourHost();
+    if (inSandbox) {
+      setPendingDemo(demo);
+      if (onClaimed) onClaimed(null);
+      else window.location.assign(host.sandboxHome);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {

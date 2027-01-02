@@ -9,4 +9,4 @@ export { configureTourHost, resetTourHost, tourHost, defaultTerm, interpolate } 
 export { Modal, Dropdown } from './widgets';
 export { SandboxLaunch } from './SandboxLaunch';
 export { SandboxBanner } from './SandboxBanner';
-export { expiryWording } from './sandbox';
+export { expiryWording, setPendingDemo } from './sandbox';

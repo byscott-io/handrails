@@ -103,6 +103,9 @@ const defaultHost = {
     keep: (keepUntil) => request('PATCH', '/sandbox', { body: { keep_until: keepUntil } }),
     emailLink: (email) => request('POST', '/sandbox/email_link', { body: { email } }),
   },
+  // Whether the visitor is signed into a sandbox now: a hook. SandboxLaunch
+  // then reuses that sandbox rather than claiming another.
+  useInSandbox: () => false,
   // Where a visitor lands, signed in, once they have claimed a sandbox.
   sandboxHome: '/',
   // The sign-up page the sandbox banner links to.
@@ -149,4 +152,8 @@ export function useTourTerm() {
 
 export function useTourIdentity() {
   return host.useIdentity();
+}
+
+export function useTourInSandbox() {
+  return tourHost().useInSandbox();
 }
