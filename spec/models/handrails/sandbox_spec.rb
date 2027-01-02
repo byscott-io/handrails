@@ -161,5 +161,26 @@ RSpec.describe Handrails::Sandbox do
       expect(result[:cleaned]).to eq(2)
       expect([expired, stale, fresh].map { |s| s.reload.status }).to eq(%w[expired expired ready])
     end
+
+    it "carries on sweeping, and refills, when one sandbox cannot be cleaned up" do
+      stuck = described_class.build!
+      described_class.claim(fingerprint: fingerprint)
+      stuck.update!(expires_at: 1.minute.ago)
+      other = described_class.build!
+      described_class.claim(fingerprint: fingerprint)
+      other.update!(expires_at: 1.minute.ago)
+      delete = settings.destroy_account
+      allow(settings).to receive(:destroy_account).and_return(lambda do |user, container|
+        raise ActiveRecord::InvalidForeignKey, "still referenced" if user&.id == stuck.user_id
+
+        delete.call(user, container)
+      end)
+
+      result = nil
+      expect { result = Handrails::Sandboxes.sweep! }.to have_enqueued_job(Handrails::SandboxBuildJob).at_least(:once)
+
+      expect(result[:cleaned]).to eq(1)
+      expect([stuck, other].map { |s| s.reload.status }).to eq(%w[claimed expired])
+    end
   end
 end

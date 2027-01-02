@@ -2,6 +2,11 @@
 
 ## 0.2.2 (2027-01-02)
 
+- The sandbox sweep carries on when one sandbox cannot be cleaned up (a row
+  the host made outside a request, still pointing at its user, say). Before,
+  the error ended the whole sweep: no other sandbox expired and the pool never
+  refilled. The failure is reported through `Rails.error` and retried next
+  sweep.
 - `SandboxLaunch` reuses the sandbox a visitor is already in, through the
   host's new `useInSandbox` hook (default false, so nothing changes until a
   host sets it). No second claim, account or rate-limit count.

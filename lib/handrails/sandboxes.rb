@@ -95,23 +95,33 @@ module Handrails
         fingerprint = Handrails::SandboxData.new.fingerprint
         cleaned = 0
         Handrails::Sandbox.claimed.where(expires_at: ..now).find_each do |sandbox|
-          sandbox.clean_up!
-          cleaned += 1
+          cleaned += 1 if clean_up_safely(sandbox)
         end
         Handrails::Sandbox.ready.where(claimed_at: nil).where.not(fingerprint: fingerprint).find_each do |sandbox|
-          sandbox.clean_up!
-          cleaned += 1
+          cleaned += 1 if clean_up_safely(sandbox)
         end
         # A build that died: failed, or stuck building for an hour.
         stuck = Handrails::Sandbox.where(status: "failed", ready_at: nil)
                                   .or(Handrails::Sandbox.building.where(build_started_at: ..(now - 1.hour)))
         stuck.where.not(container_id: nil).find_each do |sandbox|
-          sandbox.clean_up!
-          cleaned += 1
+          cleaned += 1 if clean_up_safely(sandbox)
         end
         # Keep a month of rows for the pool's sums; the data is long gone.
         Handrails::Sandbox.where(status: %w[expired failed], updated_at: ..(now - 30.days)).delete_all
         { cleaned: cleaned, building: refill!(fingerprint: fingerprint) }
+      end
+
+      # One sandbox that cannot be deleted (a row the app made outside a
+      # request, say, still pointing at its user) must not stop the sweep: the
+      # others would never expire and the pool would never refill. It is
+      # reported and tried again next sweep.
+      def clean_up_safely(sandbox)
+        sandbox.clean_up!
+        true
+      rescue StandardError => e
+        Rails.logger.error("[Handrails::Sandboxes] sandbox #{sandbox.id} not cleaned up: #{e.class}: #{e.message}")
+        Rails.error.report(e, handled: true, context: { sandbox_id: sandbox.id })
+        false
       end
     end
 
