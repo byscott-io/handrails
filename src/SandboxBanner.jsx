@@ -42,24 +42,31 @@ export function SandboxBanner({ pollMs = 1500, tickMs = 30000 }) {
     return () => clearInterval(timer);
   }, [tickMs]);
 
+  // The demo to play: the one a launch asked for, else the claim's. A
+  // visitor reusing their sandbox for another demo asks for a different one
+  // than they claimed with, so once Start plays it, that is the demo the
+  // events report, not box.demo.
+  const [played, setPlayed] = useState(null);
+  const demoKey = box ? (getPendingDemo() || box.demo) : null;
+  const reported = played || (box ? box.demo : null);
+
   const demoEvent = useCallback((name, extra = {}) => {
     if (!box) return;
     try {
-      tourHost().onDemoEvent(name, { sandbox_id: box.id, demo: box.demo, ...extra });
+      tourHost().onDemoEvent(name, { sandbox_id: box.id, demo: reported, ...extra });
     } catch { /* analytics is the app's */ }
-  }, [box]);
+  }, [box, reported]);
 
   // The demo's progress, for the funnel: which step people reach, and who
   // finishes.
-  const demoKey = box ? (getPendingDemo() || box.demo) : null;
   useEffect(() => {
-    if (!box || !box.demo) return undefined;
+    if (!box || !reported) return undefined;
     return subscribeTourEvents((event) => {
-      if (event.tourKey !== box.demo) return;
+      if (event.tourKey !== reported) return;
       if (event.type === 'step') demoEvent('demo.step', { step: event.stepId, step_index: event.stepIndex });
       if (event.type === 'complete') demoEvent('demo.finished');
     });
-  }, [box, demoEvent]);
+  }, [box, reported, demoEvent]);
 
   if (!box) return null;
   const host = tourHost();
@@ -67,6 +74,7 @@ export function SandboxBanner({ pollMs = 1500, tickMs = 30000 }) {
   const expiry = expiryWording(box, now);
 
   const start = () => {
+    if (demoKey) setPlayed(demoKey);
     clearPendingDemo();
     setWelcome(false);
     if (tours && demoKey) tours.start(demoKey, { mode: 'demo', restart: true });

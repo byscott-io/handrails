@@ -153,3 +153,7 @@ export function useTourTerm() {
 export function useTourIdentity() {
   return host.useIdentity();
 }
+
+export function useTourInSandbox() {
+  return tourHost().useInSandbox();
+}

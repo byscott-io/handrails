@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { tourHost, useTourTerm } from './host';
+import { tourHost, useTourInSandbox, useTourTerm } from './host';
 import { browserTimeZone, setPendingDemo } from './sandbox';
 
 // The button on a marketing page that opens a demo (docs/SANDBOXES.md). A
@@ -12,7 +12,7 @@ import { browserTimeZone, setPendingDemo } from './sandbox';
 //   <SandboxLaunch demo="care_needs" visitorId={analytics.visitorId()} />
 export function SandboxLaunch({ demo, visitorId, label, className, onClaimed }) {
   const t = useTourTerm();
-  const inSandbox = tourHost().useInSandbox();
+  const inSandbox = useTourInSandbox();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
