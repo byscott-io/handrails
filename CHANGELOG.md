@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2 (2027-01-02)
+
+- `SandboxLaunch` reuses the sandbox a visitor is already in, through the
+  host's new `useInSandbox` hook (default false, so nothing changes until a
+  host sets it). No second claim, account or rate-limit count.
+- `setPendingDemo` is exported, for a host that opens a demo its own way.
+
 ## 0.2.1 (2027-01-01)
 
 - Spanish and French. handrails' own wording (src/defaults.es.js,

@@ -70,6 +70,19 @@ describe('SandboxLaunch', () => {
     expect(getPendingDemo()).toBe('care');
   });
 
+  it('reuses the sandbox a visitor is already in, opening it on the chosen demo', () => {
+    const claim = vi.fn();
+    const onClaimed = vi.fn();
+    configureTourHost({ sandbox: { claim }, useInSandbox: () => true });
+    render(<SandboxLaunch demo="prayer" onClaimed={onClaimed} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Watch it work' }));
+
+    expect(claim).not.toHaveBeenCalled();
+    expect(onClaimed).toHaveBeenCalledWith(null);
+    expect(getPendingDemo()).toBe('prayer');
+  });
+
   it('says so when the visitor has opened too many', async () => {
     configureTourHost({ sandbox: { claim: vi.fn().mockRejectedValue(Object.assign(new Error('x'), { status: 429 })) } });
     render(<SandboxLaunch demo="care" />);
